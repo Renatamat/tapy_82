@@ -119,10 +119,7 @@ class TpayRenewPaymentModuleFrontController extends ModuleFrontController
     private function redirectToPayment()
     {
         $tpayBasicClient = TpayHelperClient::getBasicClient();
-        $language = $this->context->language->iso_code;
-        if ($language !== 'pl') {
-            $language = 'en';
-        }
+        $language = $this->getSupportedLanguage($this->context->language->iso_code);
         (new Util)->setLanguage($language);
         if (TPAY_PS_17) {
             $this->setTemplate(TPAY_17_PATH.'/redirect.tpl');
@@ -137,6 +134,13 @@ class TpayRenewPaymentModuleFrontController extends ModuleFrontController
                 'HOOK_HEADER' => Hook::exec('displayHeader'),
             ));
         }
+    }
+
+    private function getSupportedLanguage($isoCode)
+    {
+        $supportedLanguages = ['pl', 'en', 'fr', 'de'];
+
+        return in_array($isoCode, $supportedLanguages) ? $isoCode : 'en';
     }
 
 }
