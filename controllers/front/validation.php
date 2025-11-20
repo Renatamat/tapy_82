@@ -52,7 +52,7 @@ class TpayValidationModuleFrontController extends ModuleFrontController
         $this->paymentType = $paymentType;
         $orderTotal = $cart->getOrderTotal(true, Cart::BOTH);
         $this->setOrderTotal($orderTotal);
-        $language = $this->context->language->iso_code === 'pl' ? 'pl' : 'en';
+        $language = $this->getSupportedLanguage($this->context->language->iso_code);
         $this->Util = (new Util)->setLanguage($language)->setPath(_MODULE_DIR_ . 'tpay/tpayLibs/src/');
         try {
             if ($paymentType === TPAY_PAYMENT_BASIC || $paymentType === TPAY_PAYMENT_INSTALLMENTS) {
@@ -250,10 +250,7 @@ class TpayValidationModuleFrontController extends ModuleFrontController
         $midId = TpayHelperClient::getCardMidNumber($this->context->currency->iso_code,
             _PS_BASE_URL_ . __PS_BASE_URI__);
         $paymentCard = TpayHelperClient::getCardClient($midId);
-        $language = $this->context->language->iso_code;
-        if ($language !== 'pl') {
-            $language = 'en';
-        }
+        $language = $this->getSupportedLanguage($this->context->language->iso_code);
         (new Util)->setLanguage($language)->setPath(__PS_BASE_URI__ . 'modules/tpay/tpayLibs/src/');
         $this->context->controller->addJS(_MODULE_DIR_ . 'tpay/tpayLibs/src/View/JS/jquery.payment.js');
         $form = $paymentCard->getOnSiteCardForm(
@@ -263,6 +260,13 @@ class TpayValidationModuleFrontController extends ModuleFrontController
         );
         $this->setTpayTemplate();
         $this->assignSmartyData($form, 'payment.tpl');
+    }
+
+    private function getSupportedLanguage($isoCode)
+    {
+        $supportedLanguages = ['pl', 'en', 'fr', 'de'];
+
+        return in_array($isoCode, $supportedLanguages) ? $isoCode : 'en';
     }
 
     private function renderBlik()

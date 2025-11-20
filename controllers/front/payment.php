@@ -196,7 +196,8 @@ class TpayPaymentModuleFrontController extends ModuleFrontController
         $tpayCardClient->setAmount($this->tpayClientConfig['amount'])
             ->setCurrency($this->context->currency->iso_code_num)
             ->setOrderID($this->midId . '*tpay*' . $this->tpayClientConfig['crc']);
-        $tpayCardClient->setLanguage($this->context->language->iso_code)
+        $language = $this->getSupportedLanguage($this->context->language->iso_code);
+        $tpayCardClient->setLanguage($language)
             ->setReturnUrls($this->tpayClientConfig['return_url'], $this->tpayClientConfig['return_error_url'])
             ->setModuleName('prestashop ' . _PS_VERSION_);
         $response = $tpayCardClient->registerSale(
@@ -240,10 +241,7 @@ class TpayPaymentModuleFrontController extends ModuleFrontController
     private function redirectToPayment()
     {
         $tpayBasicClient = TpayHelperClient::getBasicClient();
-        $language = $this->context->language->iso_code;
-        if ($language !== 'pl') {
-            $language = 'en';
-        }
+        $language = $this->getSupportedLanguage($this->context->language->iso_code);
         (new Util)->setLanguage($language)->setPath(_MODULE_DIR_.'tpay/tpayLibs/src/');
         if (TPAY_PS_17) {
             $this->setTemplate(TPAY_17_PATH.'/redirect.tpl');
@@ -258,6 +256,13 @@ class TpayPaymentModuleFrontController extends ModuleFrontController
                 'HOOK_HEADER' => Hook::exec('displayHeader'),
             ]);
         }
+    }
+
+    private function getSupportedLanguage($isoCode)
+    {
+        $supportedLanguages = ['pl', 'en', 'fr', 'de'];
+
+        return in_array($isoCode, $supportedLanguages) ? $isoCode : 'en';
     }
 
     private function processBlikPayment()
