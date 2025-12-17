@@ -343,7 +343,9 @@ form select.wrong
 
 @media only screen and (max-width: 370px) {
     .tpay-groups-wrapper .tpay-group-holder {
-        width: 98%;
+        width: 48%;
+        padding-left: 0px;
+        padding-right: 0px;
     }
 }
 
